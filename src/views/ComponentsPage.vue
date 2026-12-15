@@ -2,7 +2,7 @@
 import {
   IonAccordion, IonAccordionGroup, IonBackButton, IonButtons, IonCheckbox, IonContent, IonDatetime,
   IonHeader, IonInput, IonItem, IonLabel, IonList, IonPage, IonRange, IonSegment, IonSegmentButton,
-  IonTextarea, IonTitle, IonToggle, IonToolbar,
+  IonSelect, IonSelectOption, IonTextarea, IonTitle, IonToggle, IonToolbar,
 } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import MaterialIcon from '../components/MaterialIcon.vue';
@@ -58,6 +58,12 @@ function changeDate(value: string | string[] | null | undefined) {
 }
 
 // More controls
+const cities = [
+  { value: 'beijing', label: 'components.cityBeijing' },
+  { value: 'shanghai', label: 'components.cityShanghai' },
+  { value: 'guangzhou', label: 'components.cityGuangzhou' },
+] as const satisfies readonly { value: string; label: MessageKey }[];
+const city = ref<(typeof cities)[number]['value']>('shanghai');
 const volume = ref(60);
 const view = ref<'list' | 'grid'>('list');
 </script>
@@ -89,7 +95,7 @@ const view = ref<'list' | 'grid'>('list');
             <IonInput
               v-model="nickname"
               :label="t('components.name')"
-              label-placement="floating"
+              label-placement="stacked"
               fill="outline"
               :placeholder="t('components.namePlaceholder')"
               :maxlength="20"
@@ -102,7 +108,7 @@ const view = ref<'list' | 'grid'>('list');
               inputmode="email"
               autocomplete="email"
               :label="t('components.email')"
-              label-placement="floating"
+              label-placement="stacked"
               fill="outline"
               :helper-text="t('components.emailHelper')"
               :error-text="t('components.emailError')"
@@ -112,7 +118,7 @@ const view = ref<'list' | 'grid'>('list');
             <IonTextarea
               v-model="note"
               :label="t('components.note')"
-              label-placement="floating"
+              label-placement="stacked"
               fill="outline"
               :placeholder="t('components.notePlaceholder')"
               auto-grow
@@ -177,6 +183,17 @@ const view = ref<'list' | 'grid'>('list');
             <h2 id="more-title">{{ t('components.more') }}</h2>
           </div>
           <div class="controls">
+            <IonSelect
+              v-model="city"
+              :label="t('components.city')"
+              label-placement="stacked"
+              fill="outline"
+              interface="popover"
+            >
+              <IonSelectOption v-for="option in cities" :key="option.value" :value="option.value">
+                {{ t(option.label) }}
+              </IonSelectOption>
+            </IonSelect>
             <IonRange v-model="volume" :min="0" :max="100" :step="5" pin label-placement="start">
               <div slot="label">{{ t('components.volume') }}</div>
             </IonRange>
@@ -283,8 +300,10 @@ const view = ref<'list' | 'grid'>('list');
   padding: 0 0.25rem 1rem;
 }
 
+/* The month and year wheels fade into --background-rgb, so both must match the card. */
 ion-datetime {
-  --background: transparent;
+  --background: var(--app-surface);
+  --background-rgb: var(--app-surface-rgb);
   width: 100%;
   max-width: 22rem;
   margin-inline: auto;
@@ -311,7 +330,7 @@ ion-segment {
   }
 
   .controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
   }
 }

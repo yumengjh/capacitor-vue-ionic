@@ -3,7 +3,7 @@ import { createApp, watch } from 'vue';
 import App from './App.vue';
 import { initializeI18n } from './i18n';
 import { native, runtime } from './platform';
-import { initializeKeyboard } from './platform/keyboard';
+import { initializeKeyboard, ionicKeyboardConfig } from './platform/keyboard';
 import { initializePwa } from './platform/pwa';
 import { initializeViewport } from './platform/viewport';
 import router from './router';
@@ -47,7 +47,7 @@ async function start() {
   initializeViewport();
   initializeKeyboard();
   const app = createApp(App)
-    .use(IonicVue, { mode: 'md', navAnimation: iosTransitionAnimation })
+    .use(IonicVue, { mode: 'md', navAnimation: iosTransitionAnimation, ...ionicKeyboardConfig() })
     .use(router);
   const backButton = native.app.connectBackButton().catch((error: unknown) => {
     console.warn('Could not connect the Android back button.', error);

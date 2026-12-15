@@ -75,6 +75,16 @@ export function initializeViewport(): void {
   applyViewport()
 }
 
+/**
+ * Whether the page itself shrinks above an open soft keyboard. True in the native shells, and in
+ * Android browsers when the policy asks for resizes-content (they honor interactive-widget, or
+ * resize by default). iOS browsers always overlay the keyboard on the page.
+ */
+export function keyboardResizesLayout(): boolean {
+  if (runtime.isNative) return true
+  return viewportPolicy[context.value].keyboard === 'resizes-content' && /Android/i.test(navigator.userAgent)
+}
+
 export function useViewport() {
   return { context: readonly(context) }
 }

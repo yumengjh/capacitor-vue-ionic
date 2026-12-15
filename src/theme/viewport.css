@@ -42,8 +42,10 @@ ion-content::part(scroll) {
   --ion-safe-area-bottom: 0px;
 }
 
-/* The bottom bar only takes room from the content above an open soft keyboard.
-   src/platform/keyboard.ts sets data-keyboard from Ionic's keyboard events. */
-:root[data-keyboard="open"] .app-nav {
+/* When the page shrinks above the soft keyboard, the bottom bar would only take room from the
+   field being edited, so hide it. When the keyboard overlays the page (iOS browsers), the bar is
+   already behind it; hiding it would change the layout under Ionic's scroll assist and leave
+   the page shifted after the keyboard closes. src/platform/keyboard.ts sets data-keyboard. */
+:root[data-keyboard="resized"] .app-nav {
   display: none;
 }

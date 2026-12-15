@@ -57,12 +57,22 @@ export const viewportPolicy = {
 
 `keyboard` 写入 viewport meta 的 `interactive-widget`，Chrome 等 Chromium 浏览器会按它调整布局，Safari 忽略这项设置，键盘始终覆盖在页面上。原生壳不读取这一项：Android 由 Capacitor 在键盘弹出时缩小 WebView，iOS 由 `@capacitor/keyboard` 缩小 WebView。
 
-软键盘的显示状态由 Ionic 统一检测，原生壳使用 `@capacitor/keyboard` 的事件，浏览器根据 `visualViewport` 的变化判断。`src/platform/keyboard.ts` 把检测结果写到 `<html>`：键盘打开时设置 `data-keyboard="open"`，`--app-keyboard-height` 记录键盘仍然遮住的高度，页面随键盘缩小时这个值为 0。键盘打开时底部导航会隐藏，把空间留给输入内容。组件中可以读取同样的状态：
+`src/platform/keyboard.ts` 统一检测软键盘，把结果写到 `<html>` 的 `data-keyboard`：
+
+| 值 | 含义 | 出现场景 |
+| --- | --- | --- |
+| `resized` | 页面缩到键盘上方 | 原生壳，Android 浏览器 |
+| `overlay` | 键盘盖住页面底部 | iOS 的 Safari 和已安装的 PWA |
+| 无此属性 | 键盘已收起 | 其他情况 |
+
+原生壳使用 `@capacitor/keyboard` 的事件。浏览器没有键盘事件，只有输入框获得焦点并且视口明显缩小时才算键盘打开，输入框失去焦点后一定判定为收起。Ionic 自带的浏览器检测要求 `visualViewport.height` 与 `innerHeight` 精确相等才判定为收起，iOS 上高度常带小数，状态会一直停在打开，因此不使用。`--app-keyboard-height` 记录键盘仍然遮住的高度，`resized` 时为 0。
+
+只有 `resized` 时隐藏底部导航，把空间留给输入内容。`overlay` 时导航本来就在键盘后面，隐藏它会改变布局，打乱 Ionic 在 iOS 上的滚动辅助，键盘收起后页面会错位。Ionic 在手机浏览器中默认按 290px 的猜测高度给内容加内边距并滚动到输入框，页面已经随键盘缩小时这会重复补偿，所以 `ionicKeyboardConfig()` 在 Android 浏览器中关闭 `scrollAssist` 和 `scrollPadding`，iOS 和原生壳保持 Ionic 的默认处理。组件中可以读取同样的状态：
 
 ```ts
 import { useSoftKeyboard } from '../platform/keyboard'
 
-const { visible, height } = useSoftKeyboard()
+const { state, height } = useSoftKeyboard() // state: 'closed' | 'resized' | 'overlay'
 ```
 
 页面不要再单独设置 `touch-action`、修改 viewport meta 或监听键盘事件。组件需要判断运行环境时，使用 `useViewport()` 返回的 `context`。禁止缩放会影响依赖放大阅读的用户，`browser` 环境建议保留 `pinch`。
@@ -81,13 +91,13 @@ iOS 会一直保留添加到主屏幕时拿到的图标和名称。如果主屏�
 
 `@ionic/vue` 会引用全部 Ionic 组件，而 `@ionic/core` 没有声明 `sideEffects`，默认情况下未使用的组件也会被打包。`vite.config.ts` 在 `build.rolldownOptions.treeshake.moduleSideEffects` 中把 `@ionic/core/components/ion-*.js` 标记为无副作用，只保留实际用到的组件，组件内部共享的 `p-*.js` 模块仍按默认规则处理。这样主包从约 1.2 MB（gzip 270 KB）降到约 340 KB（gzip 108 KB）。
 
-Ionic 组件的代码不随页面分包。`@ionic/vue` 是一个整体模块，启动时就会加载，任何页面用到的 Ionic 组件都会进入主包，即使所在页面是按需加载的。组件页的示例因此让主包增加到约 717 KB（gzip 181 KB）。下拉选择 `IonSelect` 会连带弹窗、动作面板、浮层和模态框，单独增加约 180 KB，示例中没有使用。
+Ionic 组件的代码不随页面分包。`@ionic/vue` 是一个整体模块，启动时就会加载，任何页面用到的 Ionic 组件都会进入主包，即使所在页面是按需加载的。组件页的示例因此让主包增加到约 902 KB（gzip 216 KB），其中下拉选择 `IonSelect` 会连带弹窗、动作面板、浮层和模态框，单独约占 180 KB。
 
 | 主包包含的示例组件 | 主包 | gzip |
 | --- | --- | --- |
 | 不含组件页 | 339 KB | 108 KB |
-| 当前组件页 | 717 KB | 181 KB |
-| 当前组件页加 `IonSelect` | 880 KB | 208 KB |
+| 组件页去掉 `IonSelect` | 717 KB | 181 KB |
+| 当前组件页 | 902 KB | 216 KB |
 
 开始实际项目时，删除不需要的示例组件，或删除整个组件页（`src/views/ComponentsPage.vue`、路由和底部导航中的对应项），主包会随之变小。
 
@@ -97,13 +107,13 @@ Ionic 组件的代码不随页面分包。`@ionic/vue` 是一个整体模块，�
 
 底部导航的「组件」进入 `src/views/ComponentsPage.vue`，演示常用 Ionic 组件在 Vue 中的写法：
 
-- 输入框：`IonInput` 的浮动标签、字数统计、清除按钮和邮箱格式校验，以及自动增高的 `IonTextarea`
+- 输入框：`IonInput` 的字数统计、清除按钮和邮箱格式校验，以及自动增高的 `IonTextarea`
 - 复选框与开关：`IonCheckbox` 和 `IonToggle` 通过 `v-model` 绑定，选择结果按当前语言用 `Intl.ListFormat` 汇总
 - 折叠面板：`IonAccordionGroup` 和 `IonAccordion`
 - 日历：`IonDatetime` 跟随界面语言显示，每周从周一开始，选择结果用 `Intl.DateTimeFormat` 显示
-- 更多控件：`IonRange` 滑块和 `IonSegment` 分段按钮
+- 更多控件：`IonSelect` 下拉选择（浮层样式）、`IonRange` 滑块和 `IonSegment` 分段按钮
 
-组件统一使用 Material 风格，颜色来自 `src/theme/variables.css`，在浅色和深色主题下都可以直接使用。输入框获得焦点时，软键盘处理和防止 iOS 自动放大的规则同样生效。底部导航在首页和其他页面之间使用前进和返回，在组件页和设置页之间直接替换当前页，系统返回键始终回到首页。
+组件统一使用 Material 风格，颜色来自 `src/theme/variables.css`，在浅色和深色主题下都可以直接使用。输入框和下拉选择使用 `label-placement="stacked"`，标签固定在边框上，获得或失去焦点时不会上下移动。放在卡片上的组件需要与卡片同色：`IonDatetime` 的年月滚轮用 `--background-rgb` 绘制渐隐遮罩，透明背景在深色主题下会露出白色条带，因此同时设置 `--background` 和 `--background-rgb`，卡片颜色的 RGB 值是 `--app-surface-rgb`。输入框获得焦点时，软键盘处理和防止 iOS 自动放大的规则同样生效。底部导航在首页和其他页面之间使用前进和返回，在组件页和设置页之间直接替换当前页，系统返回键始终回到首页。
 
 ## 多语言
 

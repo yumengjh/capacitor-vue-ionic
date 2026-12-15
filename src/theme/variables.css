@@ -2,6 +2,7 @@
   color-scheme: light;
   --app-status-bar-background: #fafcf9;
   --app-surface: #edf2ee;
+  --app-surface-rgb: 237, 242, 238;
   --app-subtle: #46564e;
   --app-hero: #d1f8df;
   --app-on-hero: #073b2c;
@@ -43,6 +44,7 @@
   color-scheme: dark;
   --app-status-bar-background: #101512;
   --app-surface: #1e2723;
+  --app-surface-rgb: 30, 39, 35;
   --app-subtle: #bbcabe;
   --app-hero: #113e32;
   --app-on-hero: #caf8df;

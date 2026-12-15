@@ -19,8 +19,8 @@
 
 - 新增 `@capacitor/keyboard`。原生壳改用插件的原生键盘事件，iOS 的 WebView 会缩到键盘上方。
 - 策略新增 `keyboard` 字段，对应 viewport meta 的 `interactive-widget`。默认 `resizes-content`，Chrome 等浏览器弹出键盘时页面缩到键盘上方，滚动区域和底部栏随之调整。
-- `src/platform/keyboard.ts` 接收 Ionic 的键盘事件，键盘打开时在 `<html>` 设置 `data-keyboard="open"` 和 `--app-keyboard-height`，并提供 `useSoftKeyboard()`。
-- 键盘打开时隐藏底部导航。
+- `src/platform/keyboard.ts` 统一检测软键盘，在 `<html>` 设置 `data-keyboard`（`resized` 或 `overlay`）和 `--app-keyboard-height`，并提供 `useSoftKeyboard()`。
+- 页面随键盘缩小时隐藏底部导航。
 
 ### PWA
 
@@ -45,9 +45,17 @@
 
 ### 组件示例
 
-- 新增组件页 `/components`，演示 `IonInput`、`IonTextarea`、`IonCheckbox`、`IonToggle`、`IonAccordion`、`IonDatetime`、`IonRange` 和 `IonSegment`，文案支持中英文。
+- 新增组件页 `/components`，演示 `IonInput`、`IonTextarea`、`IonCheckbox`、`IonToggle`、`IonAccordion`、`IonDatetime`、`IonSelect`、`IonRange` 和 `IonSegment`，文案支持中英文。
 - 底部导航增加「组件」，在次级页面之间切换时替换当前页，返回键始终回到首页。
-- Ionic 组件无法随页面分包，组件页让主包增加到约 717 KB（gzip 181 KB）。`IonSelect` 单独增加约 180 KB，示例中没有使用。README 的「构建体积」一节记录了各组合的体积。
+- Ionic 组件无法随页面分包，组件页让主包增加到约 902 KB（gzip 216 KB），其中 `IonSelect` 约占 180 KB。README 的「构建体积」一节记录了各组合的体积。
+
+### 软键盘与样式修复
+
+- 修复输入框获得焦点再收起键盘后底部导航消失的问题。Ionic 的浏览器键盘检测要求高度精确相等才判定为收起，iOS 的小数高度会让状态一直停在打开。浏览器中改为根据输入框焦点和视口缩小判断，失去焦点即判定为收起。
+- `data-keyboard` 由 `open` 改为 `resized` 和 `overlay` 两种取值，`useSoftKeyboard()` 返回的 `visible` 改为 `state`。只有页面随键盘缩小时隐藏底部导航，iOS 浏览器不再因隐藏导航而改变布局。
+- 修复键盘收起后页面内容下移的问题。Android 浏览器中页面已随键盘缩小，Ionic 仍按猜测的键盘高度加内边距和滚动，造成重复补偿，现在在这些浏览器中关闭 `scrollAssist` 和 `scrollPadding`。
+- 输入框和下拉选择的标签改为固定在边框上（`stacked`），不再随焦点上下移动。
+- 修复深色主题下日历年月滚轮出现白色渐隐条的问题，新增 `--app-surface-rgb`。
 
 ### 需要注意
 

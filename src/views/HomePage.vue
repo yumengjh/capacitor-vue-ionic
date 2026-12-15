@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import { native, runtime } from '../platform';
 
 const platformLabels = { web: 'Web', android: 'Android', ios: 'iOS' };
+const webButtonMode = runtime.isNative ? undefined : 'md';
 const sampleText = '你好，Ionic Vue！';
 const feedback = ref('');
 const copying = ref(false);
@@ -38,11 +39,11 @@ async function copySample() {
         <section class="app-panel" aria-labelledby="clipboard-title">
           <h2 id="clipboard-title">剪贴板</h2>
           <p class="sample-text">{{ sampleText }}</p>
-          <IonButton :disabled="copying" @click="copySample">复制示例文本</IonButton>
+          <IonButton :mode="webButtonMode" :disabled="copying" @click="copySample">复制示例文本</IonButton>
           <p class="app-feedback" role="status">{{ feedback }}</p>
         </section>
 
-        <IonButton fill="outline" router-link="/settings" router-direction="forward">打开主题设置</IonButton>
+        <IonButton :mode="webButtonMode" fill="outline" router-link="/settings" router-direction="forward">打开主题设置</IonButton>
       </main>
     </IonContent>
   </IonPage>

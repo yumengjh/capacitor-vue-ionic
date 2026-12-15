@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "check": "vue-tsc --noEmit",
+    "check:layout": "node scripts/check-layout.mjs",
     "build": "npm run check && vite build",
     "preview": "vite preview",
     "native:sync": "npm run build && cap sync",

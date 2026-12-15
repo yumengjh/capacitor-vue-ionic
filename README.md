@@ -9,7 +9,7 @@ npm ci --prefer-offline
 npm run dev
 ```
 
-Vite 会在终端显示预览地址。`npm run check` 执行类型检查，`npm run build` 生成 `dist/`，`npm run preview` 预览构建结果。部署到 Web 服务器时，请将 `/settings` 等前端路由回退到 `index.html`，并确保 `sw.js` 不被长期缓存。`vercel.json` 只把不带扩展名的路径回退到 `index.html`，缺失的 `.png`、`.js` 等文件返回 404，避免浏览器或 iOS 把页面 HTML 当成图片或脚本。剪贴板示例在 `localhost` 或 HTTPS 下使用。
+Vite 会在终端显示预览地址。`npm run check` 执行类型检查，`npm run check:layout` 检查页面布局（见「样式检查」），`npm run build` 生成 `dist/`，`npm run preview` 预览构建结果。部署到 Web 服务器时，请将 `/settings` 等前端路由回退到 `index.html`，并确保 `sw.js` 不被长期缓存。`vercel.json` 只把不带扩展名的路径回退到 `index.html`，缺失的 `.png`、`.js` 等文件返回 404，避免浏览器或 iOS 把页面 HTML 当成图片或脚本。剪贴板示例在 `localhost` 或 HTTPS 下使用。
 
 ## Android 和 iOS
 
@@ -114,6 +114,32 @@ Ionic 组件的代码不随页面分包。`@ionic/vue` 是一个整体模块，�
 - 更多控件：`IonSelect` 下拉选择（浮层样式）、`IonRange` 滑块和 `IonSegment` 分段按钮
 
 组件统一使用 Material 风格，颜色来自 `src/theme/variables.css`，在浅色和深色主题下都可以直接使用。输入框、多行文本框和下拉选择使用 Material 的浮动标签：没有内容时标签显示在框内，获得焦点或填写后移到边框左上角。`src/theme/fields.css` 统一修正了 Ionic 表单字段的两处错位，对所有页面生效。一是 Ionic 让浮动标签停在框内第一行，并让文字在 56px 高的框中垂直居中，两者只有在行高约 18.7px（Roboto 的默认行高）时才对齐；iPhone 上中文使用苹方字体，默认行高更大，标签会比文字低约 5px，失去焦点时看起来向下跳动。现在固定行高为 `--app-field-line-height: 1.1667`，任何字体下标签和文字都在同一中线上。二是带边框的多行文本框上方留白 12px、下方 8px，和单行输入框不一样，提示文字会偏上。现在通过 `--padding-top` 和 `--padding-bottom` 让文字上下各留 18.67px，与单行输入框相同：只有一行时高 56px，和单行输入框一样高，文字也在同一位置；内容变多时向下均匀增高。示例中的多行文本框因此从一行开始（`:rows="1"`）。页面中不要再单独调整这些字段的行高和内边距。放在卡片上的组件需要与卡片同色：`IonDatetime` 的年月滚轮用 `--background-rgb` 绘制渐隐遮罩，透明背景在深色主题下会露出白色条带，因此同时设置 `--background` 和 `--background-rgb`，卡片颜色的 RGB 值是 `--app-surface-rgb`。输入框获得焦点时，软键盘处理和防止 iOS 自动放大的规则同样生效。底部导航在首页和其他页面之间使用前进和返回，在组件页和设置页之间直接替换当前页，系统返回键始终回到首页。
+
+## 样式检查
+
+Ionic 的 Material 样式按 Roboto 字体调校，换成中文字体、修改字段的内边距或升级 Ionic 后，常出现几像素的错位，肉眼不容易发现。`npm run check:layout` 会启动开发服务器，在无界面的 Chrome 中依次打开每个页面，分别用手机（390×844，触屏）和桌面（1280×800）两种尺寸、中文和英文两种语言，逐个测量输入框、多行文本框和下拉选择，并检查页面宽度，大约需要 30 秒：
+
+- 浮动标签停在框内时，与文字在同一中线上
+- 单行字段的文字在框内垂直居中，多行文本框的文字上下留白相同
+- 浮起的标签落在边框上
+- 获得焦点再失去焦点后，标签、文字和框高都回到原来的位置
+- 页面和元素没有超出屏幕宽度
+
+发现问题时，命令会列出页面、尺寸、语言、字段名称和偏移的像素数，并以非零状态退出：
+
+```text
+✗ [手机 · zh-CN] /components 昵称（ion-input）：标签停在框内时比文字低 5.0px
+```
+
+脚本使用电脑上已安装的 Chrome、Edge 或 Chromium，不会下载浏览器；找不到时可以用 `CHROME_PATH` 指定。只检查部分页面时，在命令后加路径，例如 `npm run check:layout -- /components`。新增页面后，把路径加到 `scripts/check-layout.mjs` 的 `ROUTES` 中。
+
+为了让检查一直有效，请遵守以下约定：
+
+- 表单字段统一使用 `fill="outline"` 和 `label-placement="floating"`，检查只针对浮动标签的字段。
+- 字段的行高和内边距只在 `src/theme/fields.css` 中调整，页面中不要用 `::part()`、`.sc-ion-*` 或内联样式修改 Ionic 字段内部的间距。
+- 修改样式、更换字体或升级 Ionic 后，运行一次 `npm run check:layout`。
+
+无界面的 Chrome 与 iPhone 上的 Safari 使用相同的苹方字体，可以发现大部分字体引起的错位；但软键盘、iOS 输入框放大和 Safari 独有的渲染差异只能在真机上确认，发布前仍需在手机上看一遍。
 
 ## 多语言
 

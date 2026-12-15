@@ -14,7 +14,7 @@ import './theme/variables.css';
 
 async function start() {
   const app = createApp(App)
-    .use(IonicVue, { navAnimation: iosTransitionAnimation })
+    .use(IonicVue, { mode: 'md', navAnimation: iosTransitionAnimation })
     .use(router);
   const backButton = native.app.connectBackButton().catch((error: unknown) => {
     console.warn('Could not connect the Android back button.', error);

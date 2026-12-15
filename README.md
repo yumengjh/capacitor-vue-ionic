@@ -23,7 +23,7 @@ npm run ios
 
 `native:sync` 构建 Vue 应用并同步 Web 资源和插件。按目标平台执行 `android` 或 `ios` 打开 IDE，选择模拟器或真机后运行。修改 Vue 代码或增删插件后重新同步。
 
-Web、Android 和 iOS 共用左右滑动的页面转场，各端组件继续使用自己的平台样式。在 Android 上，系统返回键和返回手势会先交给 Ionic 处理。位于根页且没有弹层需要关闭时，应用会退到后台。
+Web、Android 和 iOS 共用左右滑动的页面转场和一套 Material 风格界面。`src/main.ts` 统一启用 Ionic 的 `md` 模式，配色和触控尺寸在 `src/theme/variables.css` 定义。`src/components/MaterialIcon.vue` 内嵌按需选取的 Material Symbols Rounded 图标，无需联网加载字体（[许可](./licenses/material-symbols.txt)）。在 Android 上，系统返回键和返回手势会先交给 Ionic 处理。位于根页且没有弹层需要关闭时，应用会退到后台。
 
 Android 可在项目根目录运行 `./android/gradlew -p android :app:assembleDebug`，调试 APK 生成在 `android/app/build/outputs/apk/debug/`。iOS 可在 Xcode 中运行模拟器，真机安装或归档前在目标的 Signing & Capabilities 中配置签名。
 

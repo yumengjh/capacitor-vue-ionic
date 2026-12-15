@@ -1,6 +1,29 @@
 :root {
   color-scheme: light;
-  --app-status-bar-background: #ffffff;
+  --app-status-bar-background: #fafcf9;
+  --app-surface: #edf2ee;
+  --app-subtle: #46564e;
+  --app-hero: #d1f8df;
+  --app-on-hero: #073b2c;
+  --app-accent: #b6edce;
+  --app-on-accent: #005137;
+  --app-blue: #cbe6ff;
+  --app-on-blue: #104d73;
+  --app-outline: #6d7f76;
+  --app-error: #ae241b;
+  --ion-color-primary: #006b49;
+  --ion-color-primary-rgb: 0, 107, 73;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-tint: #187a5b;
+  --ion-color-primary-shade: #005e40;
+  --ion-text-color: #19221e;
+  --ion-text-color-rgb: 25, 34, 30;
+  --ion-background-color: var(--app-status-bar-background);
+  --ion-background-color-rgb: 250, 252, 249;
+  --ion-font-family: Roboto, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --app-width: 56rem;
+  --app-gutter: clamp(1rem, 4vw, 2rem);
 
   /* SystemBars injects WebView insets on Android, including zero when native padding handles them. */
   --app-safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
@@ -16,7 +39,128 @@
   background-color: var(--app-status-bar-background);
 }
 
-:root.ion-palette-dark {
+:root.md.ion-palette-dark {
   color-scheme: dark;
-  --app-status-bar-background: #121212;
+  --app-status-bar-background: #101512;
+  --app-surface: #1e2723;
+  --app-subtle: #bbcabe;
+  --app-hero: #113e32;
+  --app-on-hero: #caf8df;
+  --app-accent: #164e39;
+  --app-on-accent: #a4f2c5;
+  --app-blue: #183e54;
+  --app-on-blue: #b7e2ff;
+  --app-outline: #85978d;
+  --app-error: #ffb4aa;
+  --ion-color-primary: #87dbab;
+  --ion-color-primary-rgb: 135, 219, 171;
+  --ion-color-primary-contrast: #003823;
+  --ion-color-primary-contrast-rgb: 0, 56, 35;
+  --ion-color-primary-tint: #93dfb3;
+  --ion-color-primary-shade: #77c196;
+  --ion-text-color: #e2eae4;
+  --ion-text-color-rgb: 226, 234, 228;
+  --ion-background-color: var(--app-status-bar-background);
+  --ion-background-color-rgb: 16, 21, 18;
+}
+
+/* A regular tab uses viewport-fit=auto. Do not double-count its browser chrome. */
+ion-app.app-browser {
+  --ion-safe-area-top: 0px;
+  --ion-safe-area-bottom: 0px;
+}
+
+.app-toolbar {
+  --background: var(--app-status-bar-background);
+  --color: var(--ion-text-color);
+  --min-height: 4rem;
+  --padding-start: max(0px, (100% - var(--app-width)) / 2 - 1rem);
+  --padding-end: max(0px, (100% - var(--app-width)) / 2 - 0.5rem);
+}
+
+.app-toolbar ion-title {
+  padding-inline: 1rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.app-toolbar ion-back-button,
+.app-toolbar ion-button {
+  --color: var(--ion-text-color);
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.app-content {
+  --padding-start: max(var(--app-gutter), var(--ion-safe-area-left, 0px));
+  --padding-end: max(var(--app-gutter), var(--ion-safe-area-right, 0px));
+  --padding-top: clamp(0.5rem, 2vw, 1.5rem);
+  --padding-bottom: max(2rem, var(--ion-safe-area-bottom, 0px));
+  --background: var(--app-status-bar-background);
+}
+
+.app-main {
+  width: 100%;
+  max-width: var(--app-width);
+  margin-inline: auto;
+}
+
+.app-main :is(h1, h2, p) {
+  margin: 0;
+}
+
+.app-main h1 {
+  font-size: clamp(2rem, 5.5vw, 3.25rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.app-main h2 {
+  font-size: 1.375rem;
+  line-height: 1.32;
+}
+
+.app-main p {
+  color: var(--app-subtle);
+  line-height: 1.5;
+}
+
+.app-main .failure {
+  color: var(--app-error);
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+}
+
+ion-button {
+  --border-radius: 999px;
+  --box-shadow: none;
+  --padding-start: 1.25rem;
+  --padding-end: 1.25rem;
+  margin: 0;
+  min-height: 48px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-button::part(native) {
+  transition: border-radius 180ms ease, background-color 180ms ease;
+}
+
+ion-button:active::part(native) {
+  border-radius: 1rem;
+}
+
+ion-button::part(native):focus-visible,
+ion-back-button::part(native):focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ion-button::part(native) {
+    transition: none;
+  }
 }

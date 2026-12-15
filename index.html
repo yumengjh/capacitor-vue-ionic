@@ -5,6 +5,11 @@
     <!-- Startup default only: src/platform/viewport.ts rewrites it from viewport.config.ts. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#073b32" />
+    <!-- iOS names the Home Screen app from this, not from the changing page title,
+         and shows apple-touch-startup-image launch images only for web-app-capable pages. -->
+    <meta name="apple-mobile-web-app-title" content="Ionic Starter" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <!-- Favicons, Apple touch icon and manifest are injected from public/yu.svg (pwa-assets.config.ts). -->
     <title>Ionic Starter</title>
     <style>

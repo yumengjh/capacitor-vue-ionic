@@ -30,6 +30,8 @@ export default defineConfig({
       workbox: {
         // The plugin adds manifest.webmanifest itself; listing it here would precache it twice.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // iOS fetches launch images only while installing; other visitors should not download them.
+        globIgnores: ['apple-splash-*.png'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

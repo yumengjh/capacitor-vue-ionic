@@ -4,6 +4,7 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import DeviceArt from '../components/DeviceArt.vue';
 import MaterialIcon from '../components/MaterialIcon.vue';
 import { useI18n } from '../i18n';
+import yuMark from '../assets/yu.svg';
 import { native, runtime } from '../platform';
 import { isPageTransitioning, usePageTransition } from '../router/pageTransition';
 import { useTheme } from '../theme';
@@ -49,11 +50,7 @@ onUnmounted(() => clearTimeout(resetTimer));
       <IonToolbar class="app-toolbar">
         <IonTitle>
           <span class="brand">
-            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" aria-hidden="true">
-              <path d="M17.5 3a13 13 0 1 0 11.4 11.4" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-              <circle cx="16" cy="16" r="7" fill="currentColor" />
-              <circle cx="25.5" cy="6.5" r="4" fill="#3ddc84" />
-            </svg>
+            <img :src="yuMark" alt="" width="32" height="32" />
             {{ t('app.name') }}
           </span>
         </IonTitle>
@@ -129,8 +126,8 @@ onUnmounted(() => clearTimeout(resetTimer));
   letter-spacing: -0.035em;
 }
 
-.brand svg {
-  color: var(--ion-color-primary);
+.brand img {
+  border-radius: 0.55rem;
 }
 
 .home {

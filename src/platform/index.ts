@@ -11,12 +11,19 @@ export const runtime = {
   isNative: platform !== 'web',
 } as const
 
+const appLaunch = registerPlugin<{
+  finish(): Promise<void>
+}>('AppLaunch')
+
 const systemBarBackdrop = registerPlugin<{
   setColor(options: { color: string }): Promise<void>
 }>('SystemBarBackdrop')
 
 export const native = {
   app: {
+    finishLaunch(): Promise<void> {
+      return appLaunch.finish()
+    },
     async connectBackButton(): Promise<void> {
       if (runtime.platform !== 'android') return
 

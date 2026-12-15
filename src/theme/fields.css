@@ -1,0 +1,36 @@
+/* Adjustments to Ionic form fields, shared by every page. */
+
+/* A floating label rests one line below the top of the field (translateY(100%)), while the text
+   is centred in the 56px field. The two only line up when a line is about 18.7px tall: Roboto's
+   "normal" line height at 16px, which Ionic is tuned for. Ionic leaves line-height at "normal",
+   so with PingFang SC and other CJK fonts the resting label sat about 5px below the text and
+   seemed to drop whenever a field lost focus. A fixed line height puts both on one centre line:
+   18.67px + 18.67px / 2 = 28px, half of 56px. */
+:root {
+  --app-field-line-height: 1.1667;
+}
+
+/* ion-input and ion-textarea are scoped components: reach their wrappers directly, with enough
+   specificity to override Ionic's ".input-wrapper.sc-ion-input-md" rules. */
+:root ion-input .input-wrapper,
+:root ion-textarea .textarea-wrapper {
+  line-height: var(--app-field-line-height);
+}
+
+/* Form controls reset line-height through the browser's "font" shorthand; follow the field. */
+:root ion-input input,
+:root ion-textarea textarea {
+  line-height: inherit;
+}
+
+/* ion-select renders in shadow DOM and exposes its wrapper as a part. */
+ion-select::part(wrapper) {
+  line-height: var(--app-field-line-height);
+}
+
+/* An outlined textarea starts its text 12px below the border (Ionic sets --padding-top: 0),
+   while outlined inputs centre theirs, so the placeholder sat several pixels higher than in the
+   inputs above it. Put its first line on the same 28px centre line: 12px + padding + half a line. */
+:root ion-textarea.textarea-fill-outline {
+  --padding-top: calc(16px - var(--app-field-line-height) * 0.5em);
+}

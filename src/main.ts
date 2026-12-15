@@ -17,6 +17,7 @@ import '@ionic/vue/css/typography.css';
 import '@ionic/vue/css/palettes/dark.class.css';
 import './theme/variables.css';
 import './theme/viewport.css';
+import './theme/fields.css';
 
 function dismissLaunchScreen() {
   const screen = document.getElementById('launch-screen');

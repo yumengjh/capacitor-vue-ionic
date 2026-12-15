@@ -95,7 +95,7 @@ const view = ref<'list' | 'grid'>('list');
             <IonInput
               v-model="nickname"
               :label="t('components.name')"
-              label-placement="stacked"
+              label-placement="floating"
               fill="outline"
               :placeholder="t('components.namePlaceholder')"
               :maxlength="20"
@@ -108,7 +108,7 @@ const view = ref<'list' | 'grid'>('list');
               inputmode="email"
               autocomplete="email"
               :label="t('components.email')"
-              label-placement="stacked"
+              label-placement="floating"
               fill="outline"
               :helper-text="t('components.emailHelper')"
               :error-text="t('components.emailError')"
@@ -118,7 +118,7 @@ const view = ref<'list' | 'grid'>('list');
             <IonTextarea
               v-model="note"
               :label="t('components.note')"
-              label-placement="stacked"
+              label-placement="floating"
               fill="outline"
               :placeholder="t('components.notePlaceholder')"
               auto-grow
@@ -186,7 +186,7 @@ const view = ref<'list' | 'grid'>('list');
             <IonSelect
               v-model="city"
               :label="t('components.city')"
-              label-placement="stacked"
+              label-placement="floating"
               fill="outline"
               interface="popover"
             >

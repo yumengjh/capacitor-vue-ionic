@@ -69,7 +69,7 @@ const { visible, height } = useSoftKeyboard()
 
 ## PWA
 
-生产构建会生成 `manifest.webmanifest`、Service Worker 和全套图标，部署后可以在浏览器中安装为应用，离线时也能打开已缓存的页面。图标、favicon 和 Apple 触摸图标都由 `public/yu.svg` 生成，生成方式在 `pwa-assets.config.ts`，清单和缓存规则在 `vite.config.ts`。更换图标时只需替换 `public/yu.svg`，图案需要留在画布中央 80% 的圆形安全区内，Android 的 `android/app/src/main/res/drawable/yu_mark.xml` 需要另外同步。
+生产构建会生成 `manifest.webmanifest`、Service Worker 和全套图标，部署后可以在浏览器中安装为应用，离线时也能打开已缓存的页面。图标、favicon 和 Apple 触摸图标都由 `public/yu.svg` 生成，生成方式在 `pwa-assets.config.ts`，清单和缓存规则在 `vite.config.ts`。`public/yu.svg` 是带圆角的方块，favicon 和普通图标保留圆角和少量透明边，供按原样显示图标的桌面系统使用。maskable 图标和 Apple 触摸图标由系统裁剪形状，生成时铺满画布，四角用品牌色 `#073B32` 填充。更换图标时替换 `public/yu.svg`，图案需要留在画布中央 80% 的圆形安全区内；品牌色变化时同步修改 `pwa-assets.config.ts` 中的填充色，Android 的 `android/app/src/main/res/drawable/yu_mark.xml` 也需要另外同步。
 
 `src/platform/pwa.ts` 只在生产环境的浏览器中注册 Service Worker，开发服务器和原生壳都会跳过，避免缓存旧资源。页面每小时检查一次新版本，发现更新时在底部导航上方提示「新版本已就绪」，用户点击刷新后切换到新版本。作为已安装应用运行时，首页会显示「当前运行在已安装的 Web 应用」。
 

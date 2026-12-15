@@ -26,6 +26,7 @@
 
 - 新增 `vite-plugin-pwa`。生产构建生成 `manifest.webmanifest`、Service Worker 和图标，支持安装和离线打开。
 - favicon、192/512 图标、maskable 图标和 Apple 触摸图标都由 `public/yu.svg` 生成，配置在 `pwa-assets.config.ts`。
+- `public/yu.svg` 的背景改为圆角方块，圆角比例与首页品牌图形一致。favicon 和普通图标保留圆角和透明边，避免桌面系统显示成带透明框的直角方块；maskable 图标和 Apple 触摸图标铺满画布，四角用品牌色填充。
 - `src/platform/pwa.ts` 只在生产环境的浏览器中注册 Service Worker，开发服务器和原生壳跳过。页面每小时检查新版本，有更新时提示用户刷新。
 - 作为已安装应用运行时，首页显示「当前运行在已安装的 Web 应用」。
 

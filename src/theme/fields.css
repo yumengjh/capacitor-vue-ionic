@@ -28,9 +28,12 @@ ion-select::part(wrapper) {
   line-height: var(--app-field-line-height);
 }
 
-/* An outlined textarea starts its text 12px below the border (Ionic sets --padding-top: 0),
-   while outlined inputs centre theirs, so the placeholder sat several pixels higher than in the
-   inputs above it. Put its first line on the same 28px centre line: 12px + padding + half a line. */
+/* An outlined textarea starts its text 12px below the border (Ionic sets --padding-top: 0) and
+   ends it 8px above (--padding-bottom), while outlined inputs centre their single line in 56px.
+   Give the textarea the same gap above and below its text as an input has: 28px minus half a
+   line, 18.67px. One row is then exactly 56px with its line on the 28px centre line, like an
+   input, and extra rows grow the field evenly. The top gap includes Ionic's 12px margin. */
 :root ion-textarea.textarea-fill-outline {
   --padding-top: calc(16px - var(--app-field-line-height) * 0.5em);
+  --padding-bottom: calc(28px - var(--app-field-line-height) * 0.5em);
 }

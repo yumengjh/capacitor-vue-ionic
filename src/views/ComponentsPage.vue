@@ -122,7 +122,7 @@ const view = ref<'list' | 'grid'>('list');
               fill="outline"
               :placeholder="t('components.notePlaceholder')"
               auto-grow
-              :rows="2"
+              :rows="1"
             />
           </div>
         </section>

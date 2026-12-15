@@ -4,22 +4,35 @@ import {
 } from '@ionic/vue';
 import { ref } from 'vue';
 import MaterialIcon from '../components/MaterialIcon.vue';
+import { languageNames, type LanguagePreference, useI18n } from '../i18n';
 import { type ThemeMode, useTheme } from '../theme';
 
 const { mode, resolvedTheme, setMode } = useTheme();
+const { t, locale, preference, setLanguage } = useI18n('settings');
+const languageOptions = ['system', 'zh-CN', 'en'] as const;
 const themeOptions = [
-  { value: 'system', label: '跟随系统', icon: 'brightness_auto' },
-  { value: 'light', label: '浅色', icon: 'light_mode' },
-  { value: 'dark', label: '深色', icon: 'dark_mode' },
+  { value: 'system', icon: 'brightness_auto' },
+  { value: 'light', icon: 'light_mode' },
+  { value: 'dark', icon: 'dark_mode' },
 ] as const;
-const feedback = ref('');
+const themeFailed = ref(false);
+const languageFailed = ref(false);
+
+async function changeLanguage(value: LanguagePreference) {
+  languageFailed.value = false;
+  try {
+    await setLanguage(value);
+  } catch {
+    if (preference.value === value) languageFailed.value = true;
+  }
+}
 
 async function changeTheme(value: ThemeMode) {
-  feedback.value = '';
+  themeFailed.value = false;
   try {
     await setMode(value);
   } catch {
-    feedback.value = '无法保存主题设置。';
+    if (mode.value === value) themeFailed.value = true;
   }
 }
 </script>
@@ -29,9 +42,9 @@ async function changeTheme(value: ThemeMode) {
     <IonHeader class="ion-no-border">
       <IonToolbar class="app-toolbar">
         <IonButtons slot="start">
-          <IonBackButton default-href="/" aria-label="返回首页" />
+          <IonBackButton :key="locale" default-href="/" :aria-label="t('settings.back')" />
         </IonButtons>
-        <IonTitle>设置</IonTitle>
+        <IonTitle>{{ t('settings.navLabel') }}</IonTitle>
       </IonToolbar>
     </IonHeader>
 
@@ -52,30 +65,57 @@ async function changeTheme(value: ThemeMode) {
             <path d="M3 97Q76 55 156 107L204 152H76a76 76 0 0 1-73-55Z" fill="var(--hill)" />
             <path d="M84 152q39-50 102-43 44-44 102-33a76 76 0 0 1-76 76Z" fill="var(--grass)" />
           </svg>
-          <h1>主题设置</h1>
-          <p role="status">当前显示为{{ resolvedTheme === 'dark' ? '深色' : '浅色' }}主题。</p>
+          <h1>{{ t('settings.heading') }}</h1>
+          <p role="status">{{ t(`settings.${resolvedTheme}`) }}</p>
         </div>
-        <fieldset>
-          <legend>外观模式</legend>
-          <label
-            v-for="option in themeOptions"
-            :key="option.value"
-            class="ion-activatable"
-            :class="{ selected: mode === option.value }"
-          >
-            <MaterialIcon :name="option.icon" />
-            <span>{{ option.label }}</span>
-            <input
-              type="radio"
-              name="theme-mode"
-              :value="option.value"
-              :checked="mode === option.value"
-              @change="changeTheme(option.value)"
-            />
-            <IonRippleEffect />
-          </label>
-          <p v-if="feedback" class="failure" role="alert">{{ feedback }}</p>
-        </fieldset>
+        <div class="preferences">
+          <fieldset>
+            <legend>{{ t('theme.label') }}</legend>
+            <label
+              v-for="option in themeOptions"
+              :key="option.value"
+              class="ion-activatable"
+              :class="{ selected: mode === option.value }"
+            >
+              <MaterialIcon :name="option.icon" />
+              <span>{{ t(`theme.${option.value}`) }}</span>
+              <input
+                type="radio"
+                name="theme-mode"
+                :value="option.value"
+                :checked="mode === option.value"
+                @change="changeTheme(option.value)"
+              />
+              <IonRippleEffect />
+            </label>
+            <p v-if="themeFailed" class="failure" role="alert">{{ t('theme.saveError') }}</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>{{ t('language.label') }}</legend>
+            <div class="languages">
+              <label
+                v-for="option in languageOptions"
+                :key="option"
+                class="ion-activatable"
+                :class="{ selected: preference === option }"
+              >
+                <input
+                  type="radio"
+                  name="language-mode"
+                  :value="option"
+                  :checked="preference === option"
+                  @change="changeLanguage(option)"
+                />
+                <MaterialIcon v-if="preference === option" name="check" />
+                <span v-if="option === 'system'">{{ t('language.system') }}</span>
+                <span v-else :lang="option">{{ languageNames[option] }}</span>
+                <IonRippleEffect />
+              </label>
+            </div>
+            <p v-if="languageFailed" class="failure" role="alert">{{ t('language.saveError') }}</p>
+          </fieldset>
+        </div>
       </div>
     </IonContent>
   </IonPage>
@@ -86,6 +126,11 @@ async function changeTheme(value: ThemeMode) {
   display: grid;
   gap: 2rem;
   align-items: center;
+}
+
+.preferences {
+  display: grid;
+  gap: 1.5rem;
 }
 
 .preview {
@@ -196,6 +241,65 @@ input:checked::after {
 
   input:checked::after {
     content: none;
+  }
+}
+
+.languages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.languages label {
+  gap: 0.25rem;
+  min-height: 3.5rem;
+  justify-content: center;
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.languages label:first-of-type {
+  border-radius: 2rem 0.375rem 0.375rem 2rem;
+}
+
+.languages label:last-of-type {
+  border-radius: 0.375rem 2rem 2rem 0.375rem;
+}
+
+.languages svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.languages input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.languages label:has(:focus-visible) {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 1px;
+}
+
+@media (max-width: 39.99rem) {
+  .appearance {
+    gap: 1.25rem;
+  }
+
+  .preview svg {
+    width: min(65%, 14rem);
+    margin: 0.5rem auto 1rem;
+  }
+
+  label {
+    min-height: 3.75rem;
   }
 }
 

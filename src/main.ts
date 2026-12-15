@@ -1,6 +1,7 @@
 import { IonicVue, iosTransitionAnimation } from '@ionic/vue';
 import { createApp } from 'vue';
 import App from './App.vue';
+import { initializeI18n } from './i18n';
 import { native } from './platform';
 import router from './router';
 import { initializeTheme } from './theme';
@@ -19,7 +20,7 @@ async function start() {
   const backButton = native.app.connectBackButton().catch((error: unknown) => {
     console.warn('Could not connect the Android back button.', error);
   });
-  await Promise.all([router.isReady(), initializeTheme(), backButton]);
+  await Promise.all([router.isReady(), initializeTheme(), initializeI18n(), backButton]);
   app.mount('#app');
 }
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { IonApp, IonRouterOutlet, useBackButton, useIonRouter } from '@ionic/vue';
 import { onUnmounted } from 'vue';
+import AppNavigation from './components/AppNavigation.vue';
 import { native, runtime } from './platform';
 
 const router = useIonRouter();
@@ -26,6 +27,17 @@ if (runtime.platform === 'android') {
 
 <template>
   <IonApp :class="{ 'app-browser': isBrowserTab }">
-    <IonRouterOutlet />
+    <IonRouterOutlet class="app-stack" />
+    <AppNavigation />
   </IonApp>
 </template>
+
+<style scoped>
+/* Keep the bar outside animated pages: it takes real space, not an overlay. */
+.app-stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+</style>

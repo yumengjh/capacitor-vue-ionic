@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { IonButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
-import { onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import DeviceArt from '../components/DeviceArt.vue';
 import MaterialIcon from '../components/MaterialIcon.vue';
+import { useI18n } from '../i18n';
 import { native, runtime } from '../platform';
 import { useTheme } from '../theme';
 
 const { mode, resolvedTheme } = useTheme();
-const platformLabels = { web: 'Web 浏览器', android: 'Android 原生应用', ios: 'iOS 原生应用' };
-const sampleText = '你好，Ionic Vue！';
+const { t, locale } = useI18n('home');
+const themeSummary = computed(() => {
+  if (mode.value === 'system') return t(resolvedTheme.value === 'dark' ? 'home.systemDark' : 'home.systemLight');
+  return t(resolvedTheme.value === 'dark' ? 'home.dark' : 'home.light');
+});
 const copyState = ref<'idle' | 'copying' | 'copied' | 'error'>('idle');
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -16,8 +20,13 @@ async function copySample() {
   if (copyState.value === 'copying') return;
   clearTimeout(resetTimer);
   copyState.value = 'copying';
+  const sampleText = t('home.sample');
   try {
     await native.clipboard.write(sampleText);
+    if (sampleText !== t('home.sample')) {
+      copyState.value = 'idle';
+      return;
+    }
     copyState.value = 'copied';
     resetTimer = setTimeout(() => { copyState.value = 'idle'; }, 2400);
   } catch {
@@ -25,6 +34,10 @@ async function copySample() {
   }
 }
 
+watch(locale, () => {
+  clearTimeout(resetTimer);
+  if (copyState.value !== 'copying') copyState.value = 'idle';
+});
 onUnmounted(() => clearTimeout(resetTimer));
 </script>
 
@@ -39,7 +52,7 @@ onUnmounted(() => clearTimeout(resetTimer));
               <circle cx="16" cy="16" r="7" fill="currentColor" />
               <circle cx="25.5" cy="6.5" r="4" fill="#3ddc84" />
             </svg>
-            Ionic Starter
+            {{ t('app.name') }}
           </span>
         </IonTitle>
         <IonButtons slot="end">
@@ -47,8 +60,8 @@ onUnmounted(() => clearTimeout(resetTimer));
             href="https://github.com/yumengjh/capacitor-vue-ionic"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="在 GitHub 查看模板源码"
-            title="在 GitHub 查看模板源码"
+            :aria-label="t('home.source')"
+            :title="t('home.source')"
           >
             <MaterialIcon slot="icon-only" name="code" />
           </IonButton>
@@ -60,10 +73,10 @@ onUnmounted(() => clearTimeout(resetTimer));
       <div class="app-main home">
         <section class="intro" aria-labelledby="intro-title">
           <div>
-            <h1 id="intro-title">跨平台示例</h1>
+            <h1 id="intro-title">{{ t('home.heading') }}</h1>
             <p>
               <MaterialIcon :name="runtime.isNative ? 'smartphone' : 'web'" />
-              当前运行在 {{ platformLabels[runtime.platform] }}
+              {{ t(`home.${runtime.platform}`) }}
             </p>
           </div>
           <DeviceArt class="devices" />
@@ -72,27 +85,27 @@ onUnmounted(() => clearTimeout(resetTimer));
         <section class="example" aria-labelledby="clipboard-title">
           <div class="example-heading">
             <span class="emblem"><MaterialIcon name="content_paste" /></span>
-            <h2 id="clipboard-title">剪贴板</h2>
+            <h2 id="clipboard-title">{{ t('home.clipboard') }}</h2>
           </div>
-          <p class="sample">{{ sampleText }}</p>
-          <IonButton aria-label="复制示例文本" :disabled="copyState === 'copying'" @click="copySample">
+          <p class="sample">{{ t('home.sample') }}</p>
+          <IonButton :aria-label="t('home.copy')" :disabled="copyState === 'copying'" @click="copySample">
             <MaterialIcon slot="start" :name="copyState === 'copied' ? 'check' : 'content_copy'" />
-            <span>{{ copyState === 'copied' ? '已复制' : '复制示例文本' }}</span>
+            <span>{{ t(copyState === 'copied' ? 'home.copied' : 'home.copy') }}</span>
           </IonButton>
-          <span class="announcement" role="status">{{ copyState === 'copied' ? '示例文本已复制。' : '' }}</span>
+          <span class="announcement" role="status">{{ copyState === 'copied' ? t('home.copySuccess') : '' }}</span>
           <p v-if="copyState === 'error'" class="failure" role="alert">
-            复制失败，请检查剪贴板权限，或手动选择文本复制。
+            {{ t('home.copyError') }}
           </p>
         </section>
 
         <section class="example" aria-labelledby="theme-title">
           <div class="example-heading">
             <span class="emblem paint"><MaterialIcon name="palette" /></span>
-            <h2 id="theme-title">外观</h2>
+            <h2 id="theme-title">{{ t('home.appearance') }}</h2>
           </div>
-          <p>{{ mode === 'system' ? '跟随系统 · ' : '' }}{{ resolvedTheme === 'dark' ? '深色' : '浅色' }}主题</p>
+          <p>{{ themeSummary }}</p>
           <IonButton fill="outline" router-link="/settings" router-direction="forward">
-            打开主题设置
+            {{ t('home.openSettings') }}
             <MaterialIcon slot="end" name="arrow_forward" />
           </IonButton>
         </section>
@@ -152,6 +165,7 @@ onUnmounted(() => clearTimeout(resetTimer));
 }
 
 .emblem {
+  flex: none;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -211,7 +225,7 @@ ion-button svg[slot="end"] {
   margin-inline-start: 0.5rem;
 }
 
-@media (max-width: 39.99rem) and (max-height: 49rem) {
+@media (max-width: 39.99rem) and (max-height: 55rem) {
   .intro {
     gap: 0.5rem;
     padding: 0.5rem 1.25rem 1.25rem;

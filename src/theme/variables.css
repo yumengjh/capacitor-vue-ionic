@@ -1,3 +1,9 @@
+:root,
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 :root {
   color-scheme: light;
   --app-status-bar-background: #fafcf9;
@@ -68,6 +74,22 @@
 ion-app.app-browser {
   --ion-safe-area-top: 0px;
   --ion-safe-area-bottom: 0px;
+}
+
+/* Disable double-tap zoom on Ionic's surface and its shadow scrollport.
+   Keep scrolling and deliberate pinch-to-zoom available. */
+ion-app,
+ion-content::part(scroll) {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  /* iOS browsers zoom when focusing small editable text fields. */
+  :where(input:not([type="radio"], [type="checkbox"], [type="range"]), textarea, select),
+  :where(ion-input, ion-textarea, ion-select)::part(native),
+  :where([contenteditable]:not([contenteditable="false"])) {
+    font-size: max(1rem, 16px);
+  }
 }
 
 .app-toolbar {
@@ -146,11 +168,9 @@ ion-button {
 }
 
 ion-button::part(native) {
-  transition: border-radius 180ms ease, background-color 180ms ease;
-}
-
-ion-button:active::part(native) {
-  border-radius: 1rem;
+  /* The pressed state is a ripple/state layer, not a different shape. */
+  border-radius: var(--border-radius);
+  transition: background-color 180ms ease;
 }
 
 ion-button::part(native):focus-visible,

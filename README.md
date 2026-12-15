@@ -34,3 +34,18 @@ Android 可在项目根目录运行 `./android/gradlew -p android :app:assembleD
 页面通过 `src/platform/index.ts` 提供的 `runtime` 和 `native` 使用平台能力。示例中的 `native.clipboard.write(text)` 和 `native.preferences` 在 Web 与 Native 上使用同一接口。新增插件时，把插件导入、平台可用性判断和 Web 行为集中在这一层，页面保持共享。
 
 `src/theme/index.ts` 管理主题选择、系统外观变化和状态栏前景，`src/theme/variables.css` 管理颜色与安全区。布局可以使用 `--ion-safe-area-top`、`--ion-safe-area-right`、`--ion-safe-area-bottom` 和 `--ion-safe-area-left`。Ionic 页头已处理顶部安全区，滚动内容处理底部和两侧。状态栏背景由页面绘制，旧版 Android WebView 的原生边距则由 Android 插件同步背景色。修改 `--app-status-bar-background` 时使用三位或六位十六进制颜色。
+
+## 多语言
+
+在「设置 → 界面语言」选择自动、简体中文或 English。自动模式按设备首选语言的顺序匹配 `zh-*` 和 `en-*`，未匹配时使用简体中文。选择通过 `native.preferences` 的 `language-mode` 键保存在当前设备，网页和原生壳共用同一实现。
+
+```ts
+import { computed } from 'vue'
+import { useI18n } from '../i18n'
+
+const { t, locale, preference, setLanguage } = useI18n()
+const label = computed(() => t('home.navLabel')) // 模板中可直接使用 t('home.navLabel')
+await setLanguage('en') // 'system' | 'zh-CN' | 'en'
+```
+
+文案统一在 `src/i18n/messages.ts`。翻译键由中文词典推导，其他词典遗漏键时 `npm run check` 会报错。新增语言时同步更新 `languageNames`、`messages`、`detectLocale()` 和设置页的语言选项。

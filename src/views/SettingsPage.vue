@@ -5,10 +5,12 @@ import {
 import { ref } from 'vue';
 import MaterialIcon from '../components/MaterialIcon.vue';
 import { languageNames, type LanguagePreference, useI18n } from '../i18n';
+import { isPageTransitioning, usePageTransition } from '../router/pageTransition';
 import { type ThemeMode, useTheme } from '../theme';
 
 const { mode, resolvedTheme, setMode } = useTheme();
 const { t, locale, preference, setLanguage } = useI18n('settings');
+usePageTransition();
 const languageOptions = ['system', 'zh-CN', 'en'] as const;
 const themeOptions = [
   { value: 'system', icon: 'brightness_auto' },
@@ -42,7 +44,7 @@ async function changeTheme(value: ThemeMode) {
     <IonHeader class="ion-no-border">
       <IonToolbar class="app-toolbar">
         <IonButtons slot="start">
-          <IonBackButton :key="locale" default-href="/" :aria-label="t('settings.back')" />
+          <IonBackButton :key="locale" default-href="/" :aria-label="t('settings.back')" :disabled="isPageTransitioning" />
         </IonButtons>
         <IonTitle>{{ t('settings.navLabel') }}</IonTitle>
       </IonToolbar>

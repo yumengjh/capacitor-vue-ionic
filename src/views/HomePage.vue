@@ -5,10 +5,12 @@ import DeviceArt from '../components/DeviceArt.vue';
 import MaterialIcon from '../components/MaterialIcon.vue';
 import { useI18n } from '../i18n';
 import { native, runtime } from '../platform';
+import { isPageTransitioning, usePageTransition } from '../router/pageTransition';
 import { useTheme } from '../theme';
 
 const { mode, resolvedTheme } = useTheme();
 const { t, locale } = useI18n('home');
+usePageTransition();
 const themeSummary = computed(() => {
   if (mode.value === 'system') return t(resolvedTheme.value === 'dark' ? 'home.systemDark' : 'home.systemLight');
   return t(resolvedTheme.value === 'dark' ? 'home.dark' : 'home.light');
@@ -104,7 +106,7 @@ onUnmounted(() => clearTimeout(resetTimer));
             <h2 id="theme-title">{{ t('home.appearance') }}</h2>
           </div>
           <p>{{ themeSummary }}</p>
-          <IonButton fill="outline" router-link="/settings" router-direction="forward">
+          <IonButton fill="outline" router-link="/settings" router-direction="forward" :disabled="isPageTransitioning">
             {{ t('home.openSettings') }}
             <MaterialIcon slot="end" name="arrow_forward" />
           </IonButton>

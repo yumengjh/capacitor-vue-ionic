@@ -3,6 +3,7 @@ import { IonApp, IonRouterOutlet, useBackButton, useIonRouter } from '@ionic/vue
 import { onUnmounted } from 'vue';
 import AppNavigation from './components/AppNavigation.vue';
 import { native, runtime } from './platform';
+import { isPageTransitioning } from './router/pageTransition';
 
 const router = useIonRouter();
 const isBrowserTab = !runtime.isNative
@@ -18,10 +19,17 @@ if (isBrowserTab) {
 }
 
 if (runtime.platform === 'android') {
-  const { unregister } = useBackButton(-1, () => {
+  // Run before Ionic's priority-zero navigation handler, after overlays and menus.
+  const transitionBack = useBackButton(1, next => {
+    if (!isPageTransitioning.value) next();
+  });
+  const rootBack = useBackButton(-1, () => {
     if (!router.canGoBack()) return native.app.minimize();
   });
-  onUnmounted(unregister);
+  onUnmounted(() => {
+    transitionBack.unregister();
+    rootBack.unregister();
+  });
 }
 </script>
 

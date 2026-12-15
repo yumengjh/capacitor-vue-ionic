@@ -2,6 +2,7 @@
 import { IonRippleEffect, useIonRouter } from '@ionic/vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from '../i18n';
+import { isPageTransitioning } from '../router/pageTransition';
 import MaterialIcon from './MaterialIcon.vue';
 
 const { t } = useI18n();
@@ -20,6 +21,7 @@ function openPage(event: MouseEvent, name: (typeof destinations)[number]['name']
     event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
   ) return;
   event.preventDefault();
+  if (isPageTransitioning.value) return;
 
   if (route.name === name) {
     const content = document.querySelector<HTMLIonContentElement>(
@@ -46,6 +48,7 @@ function openPage(event: MouseEvent, name: (typeof destinations)[number]['name']
         class="ion-activatable"
         :href="router.resolve({ name: item.name }).href"
         :aria-current="route.name === item.name ? 'page' : undefined"
+        :aria-disabled="isPageTransitioning || undefined"
         @click="openPage($event, item.name)"
       >
         <span class="indicator">

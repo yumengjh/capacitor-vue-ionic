@@ -7,6 +7,7 @@ const zhCN = {
   'home.web': '当前运行在 Web 浏览器',
   'home.android': '当前运行在 Android 原生应用',
   'home.ios': '当前运行在 iOS 原生应用',
+  'home.standalone': '当前运行在已安装的 Web 应用',
   'home.clipboard': '剪贴板',
   'home.sample': '你好，Ionic Vue！',
   'home.copy': '复制示例文本',
@@ -32,6 +33,9 @@ const zhCN = {
   'language.label': '界面语言',
   'language.system': '自动',
   'language.saveError': '无法保存语言设置。',
+  'pwa.updateReady': '新版本已就绪。',
+  'pwa.reload': '刷新',
+  'pwa.later': '稍后',
 };
 
 export type MessageKey = keyof typeof zhCN;
@@ -49,6 +53,7 @@ const en: Record<MessageKey, string> = {
   'home.web': 'Running in a web browser',
   'home.android': 'Running in the Android app',
   'home.ios': 'Running in the iOS app',
+  'home.standalone': 'Running as an installed web app',
   'home.clipboard': 'Clipboard',
   'home.sample': 'Hello, Ionic Vue!',
   'home.copy': 'Copy sample text',
@@ -74,6 +79,9 @@ const en: Record<MessageKey, string> = {
   'language.label': 'Language',
   'language.system': 'Auto',
   'language.saveError': 'Could not save the language.',
+  'pwa.updateReady': 'A new version is available.',
+  'pwa.reload': 'Reload',
+  'pwa.later': 'Later',
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = { 'zh-CN': zhCN, en };

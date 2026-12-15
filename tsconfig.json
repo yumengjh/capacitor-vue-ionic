@@ -15,6 +15,7 @@
     "skipLibCheck": true,
     "types": [
       "vite/client",
+      "vite-plugin-pwa/client",
       "node"
     ]
   },
@@ -22,6 +23,7 @@
     "src/**/*.ts",
     "src/**/*.vue",
     "capacitor.config.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "pwa-assets.config.ts"
   ]
 }

@@ -3,6 +3,9 @@ import { createApp, watch } from 'vue';
 import App from './App.vue';
 import { initializeI18n } from './i18n';
 import { native, runtime } from './platform';
+import { initializeKeyboard } from './platform/keyboard';
+import { initializePwa } from './platform/pwa';
+import { initializeViewport } from './platform/viewport';
 import router from './router';
 import { isPageTransitioning } from './router/pageTransition';
 import { initializeTheme } from './theme';
@@ -13,6 +16,7 @@ import '@ionic/vue/css/structure.css';
 import '@ionic/vue/css/typography.css';
 import '@ionic/vue/css/palettes/dark.class.css';
 import './theme/variables.css';
+import './theme/viewport.css';
 
 function dismissLaunchScreen() {
   const screen = document.getElementById('launch-screen');
@@ -40,6 +44,8 @@ function dismissLaunchScreen() {
 }
 
 async function start() {
+  initializeViewport();
+  initializeKeyboard();
   const app = createApp(App)
     .use(IonicVue, { mode: 'md', navAnimation: iosTransitionAnimation })
     .use(router);
@@ -48,6 +54,7 @@ async function start() {
   });
   await Promise.all([router.isReady(), initializeTheme(), initializeI18n(), backButton]);
   app.mount('#app');
+  void initializePwa();
 
   // Keep the branded screen visible until Ionic has revealed the initial route.
   if (isPageTransitioning.value) {

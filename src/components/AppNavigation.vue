@@ -40,7 +40,7 @@ function openPage(event: MouseEvent, name: (typeof destinations)[number]['name']
 </script>
 
 <template>
-  <nav class="app-nav" :aria-label="t('nav.label')">
+  <nav id="app-nav" class="app-nav" :aria-label="t('nav.label')">
     <div class="destinations">
       <a
         v-for="item in destinations"
@@ -89,7 +89,6 @@ a {
   line-height: 1.25;
   font-weight: 500;
   text-decoration: none;
-  touch-action: manipulation;
 }
 
 .indicator {

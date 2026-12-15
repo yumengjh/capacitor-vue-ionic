@@ -2,21 +2,11 @@
 import { IonApp, IonRouterOutlet, useBackButton, useIonRouter } from '@ionic/vue';
 import { onUnmounted } from 'vue';
 import AppNavigation from './components/AppNavigation.vue';
+import PwaUpdateToast from './components/PwaUpdateToast.vue';
 import { native, runtime } from './platform';
 import { isPageTransitioning } from './router/pageTransition';
 
 const router = useIonRouter();
-const isBrowserTab = !runtime.isNative
-  && window.matchMedia('(display-mode: browser)').matches
-  && !(navigator as Navigator & { standalone?: boolean }).standalone;
-
-if (isBrowserTab) {
-  // Let the browser keep the page inside the display's safe area. Native
-  // shells and installed PWAs retain the viewport-fit=cover from index.html.
-  document.querySelector('meta[name="viewport"]')?.setAttribute(
-    'content', 'width=device-width, initial-scale=1, viewport-fit=auto',
-  );
-}
 
 if (runtime.platform === 'android') {
   // Run before Ionic's priority-zero navigation handler, after overlays and menus.
@@ -34,9 +24,10 @@ if (runtime.platform === 'android') {
 </script>
 
 <template>
-  <IonApp :class="{ 'app-browser': isBrowserTab }">
+  <IonApp>
     <IonRouterOutlet class="app-stack" />
     <AppNavigation />
+    <PwaUpdateToast />
   </IonApp>
 </template>
 

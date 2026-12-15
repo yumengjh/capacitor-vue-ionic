@@ -1,0 +1,43 @@
+# 更新记录
+
+记录模板的功能变化和需要使用者注意的调整。说明文档见 [README.md](./README.md)。
+
+## 未发布
+
+### 缩放集中管理
+
+此前缩放相关处理分散在 `index.html`、`App.vue`、`variables.css` 和 `AppNavigation.vue` 中，现在统一由 `src/platform/viewport.config.ts` 按运行环境配置：普通浏览器标签页 `browser`、已安装的 PWA `standalone`、原生壳 `native`。
+
+- `zoom` 提供 `full`、`pinch`、`none` 三档，默认值保持原有行为：Web 允许双指缩放、禁止双击放大，原生壳禁止缩放。
+- `src/platform/viewport.ts` 启动时改写 viewport meta，并在 `<html>` 写入 `data-display`、`data-zoom`、`data-input-zoom-guard`。`src/theme/viewport.css` 根据这些属性设置 `touch-action`、输入框字号和浏览器标签页的安全区。
+- `none` 模式下额外拦截 Safari 的手势事件，因为 Safari 会忽略 `user-scalable=no`。
+- `capacitor.config.ts` 读取同一份策略设置原生 WebView 的 `zoomEnabled`。
+- 输入框 16px 字号保护的优先级高于组件样式，组件设置更小的字号不会再引起 iOS 聚焦时放大页面。
+- `AppNavigation.vue` 不再单独设置 `touch-action`。`App.vue` 中的 `app-browser` 类改为 `<html>` 上的 `data-display="browser"`。
+
+### 软键盘
+
+- 新增 `@capacitor/keyboard`。原生壳改用插件的原生键盘事件，iOS 的 WebView 会缩到键盘上方。
+- 策略新增 `keyboard` 字段，对应 viewport meta 的 `interactive-widget`。默认 `resizes-content`，Chrome 等浏览器弹出键盘时页面缩到键盘上方，滚动区域和底部栏随之调整。
+- `src/platform/keyboard.ts` 接收 Ionic 的键盘事件，键盘打开时在 `<html>` 设置 `data-keyboard="open"` 和 `--app-keyboard-height`，并提供 `useSoftKeyboard()`。
+- 键盘打开时隐藏底部导航。
+
+### PWA
+
+- 新增 `vite-plugin-pwa`。生产构建生成 `manifest.webmanifest`、Service Worker 和图标，支持安装和离线打开。
+- favicon、192/512 图标、maskable 图标和 Apple 触摸图标都由 `public/yu.svg` 生成，配置在 `pwa-assets.config.ts`。
+- `src/platform/pwa.ts` 只在生产环境的浏览器中注册 Service Worker，开发服务器和原生壳跳过。页面每小时检查新版本，有更新时提示用户刷新。
+- 作为已安装应用运行时，首页显示「当前运行在已安装的 Web 应用」。
+
+### 构建体积
+
+- 把 `@ionic/core/components/ion-*.js` 标记为无副作用，未使用的 Ionic 组件不再打包。主包从约 1.2 MB（gzip 270 KB）降到约 340 KB（gzip 108 KB），PWA 预缓存从约 1.2 MB 降到约 390 KB。
+- 设置页改为按需加载。
+
+### 需要注意
+
+- 品牌图形从 `src/assets/yu.svg` 移到 `public/yu.svg`。图标生成器只读取 `public/` 中的图片。
+- `index.html` 不再手写 favicon 链接，改由构建时注入。
+- 新增的开发依赖较多，主要来自 workbox-build 和 sharp，它们只在构建时使用。`dependencies` 只增加了 `@capacitor/keyboard`。`workbox-window` 放在开发依赖中，但会打包成约 6 KB 的按需分包，仅在浏览器注册 Service Worker 时加载。
+- 原生工程已执行 `cap sync`，`android/` 和 `ios/` 中的插件列表包含键盘插件。
+- 部署时不要长期缓存 `sw.js`。

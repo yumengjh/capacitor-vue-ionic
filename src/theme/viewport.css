@@ -1,0 +1,49 @@
+/* Zoom, soft-keyboard and viewport rules. The policy lives in src/platform/viewport.config.ts;
+   src/platform/viewport.ts writes data-display, data-zoom and data-input-zoom-guard on <html>,
+   and src/platform/keyboard.ts writes data-keyboard and --app-keyboard-height.
+   Change the policy there instead of adding touch-action elsewhere. */
+
+/* Keep text size stable when a phone rotates. */
+:root,
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:root[data-zoom="full"] {
+  --app-touch-action: auto;
+}
+
+:root[data-zoom="pinch"] {
+  --app-touch-action: manipulation;
+}
+
+:root[data-zoom="none"] {
+  --app-touch-action: pan-x pan-y;
+}
+
+/* Ionic's scrollport sets its own touch-action (manipulation), so cover it too. */
+ion-app,
+ion-content::part(scroll) {
+  touch-action: var(--app-touch-action, manipulation);
+}
+
+@media (pointer: coarse) {
+  :root[data-input-zoom-guard] :is(input:not([type="radio"], [type="checkbox"], [type="range"]), textarea, select),
+  :root[data-input-zoom-guard] :is(ion-input, ion-textarea, ion-select)::part(native),
+  :root[data-input-zoom-guard] [contenteditable]:not([contenteditable="false"]) {
+    font-size: max(1rem, 16px);
+  }
+}
+
+/* A browser tab uses viewport-fit=auto. Do not double-count its browser chrome. */
+:root[data-display="browser"] ion-app {
+  --ion-safe-area-top: 0px;
+  --ion-safe-area-bottom: 0px;
+}
+
+/* The bottom bar only takes room from the content above an open soft keyboard.
+   src/platform/keyboard.ts sets data-keyboard from Ionic's keyboard events. */
+:root[data-keyboard="open"] .app-nav {
+  display: none;
+}

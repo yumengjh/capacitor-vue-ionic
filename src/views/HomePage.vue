@@ -4,13 +4,15 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import DeviceArt from '../components/DeviceArt.vue';
 import MaterialIcon from '../components/MaterialIcon.vue';
 import { useI18n } from '../i18n';
-import yuMark from '../assets/yu.svg';
 import { native, runtime } from '../platform';
+import { useViewport } from '../platform/viewport';
 import { isPageTransitioning, usePageTransition } from '../router/pageTransition';
 import { useTheme } from '../theme';
 
 const { mode, resolvedTheme } = useTheme();
 const { t, locale } = useI18n('home');
+const { context } = useViewport();
+const yuMark = `${import.meta.env.BASE_URL}yu.svg`;
 usePageTransition();
 const themeSummary = computed(() => {
   if (mode.value === 'system') return t(resolvedTheme.value === 'dark' ? 'home.systemDark' : 'home.systemLight');
@@ -75,7 +77,7 @@ onUnmounted(() => clearTimeout(resetTimer));
             <h1 id="intro-title">{{ t('home.heading') }}</h1>
             <p>
               <MaterialIcon :name="runtime.isNative ? 'smartphone' : 'web'" />
-              {{ t(`home.${runtime.platform}`) }}
+              {{ t(context === 'standalone' ? 'home.standalone' : `home.${runtime.platform}`) }}
             </p>
           </div>
           <DeviceArt class="devices" />

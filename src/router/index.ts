@@ -7,6 +7,7 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomePage },
     // Pages other than the start page load on first visit; the PWA precaches their chunks.
+    { path: '/components', name: 'components', component: () => import('../views/ComponentsPage.vue') },
     { path: '/settings', name: 'settings', component: () => import('../views/SettingsPage.vue') },
   ],
 });

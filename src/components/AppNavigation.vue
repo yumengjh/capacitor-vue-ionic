@@ -10,8 +10,9 @@ const route = useRoute();
 const router = useRouter();
 const stack = useIonRouter();
 const destinations = [
-  { name: 'home', label: 'home.navLabel' },
-  { name: 'settings', label: 'settings.navLabel' },
+  { name: 'home', label: 'home.navLabel', icon: 'home' },
+  { name: 'components', label: 'components.navLabel', icon: 'widgets' },
+  { name: 'settings', label: 'settings.navLabel', icon: 'settings' },
 ] as const;
 
 function openPage(event: MouseEvent, name: (typeof destinations)[number]['name']) {
@@ -33,8 +34,11 @@ function openPage(event: MouseEvent, name: (typeof destinations)[number]['name']
     // Reuse the home view and scroll position, or open it after a deep link.
     if (stack.canGoBack()) stack.back();
     else stack.replace({ name });
-  } else {
+  } else if (route.name === 'home') {
     stack.push({ name });
+  } else {
+    // Switch between secondary destinations in place, so back always returns to home.
+    stack.navigate({ name }, 'forward', 'replace');
   }
 }
 </script>
@@ -52,7 +56,7 @@ function openPage(event: MouseEvent, name: (typeof destinations)[number]['name']
         @click="openPage($event, item.name)"
       >
         <span class="indicator">
-          <MaterialIcon :name="item.name" />
+          <MaterialIcon :name="item.icon" />
           <IonRippleEffect />
         </span>
         {{ t(item.label) }}
@@ -71,8 +75,9 @@ function openPage(event: MouseEvent, name: (typeof destinations)[number]['name']
 
 .destinations {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 30rem;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 36rem;
   margin-inline: auto;
 }
 

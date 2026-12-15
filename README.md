@@ -1,6 +1,6 @@
 # Capacitor Vue Ionic 启动模板
 
-同一份 Ionic Vue 页面在浏览器、Android 和 iOS 中运行，Web 端还可以安装为 PWA。示例首页显示当前运行平台，并通过统一接口写入剪贴板。设置页可以切换浅色、深色和跟随系统，主题选择会保存在当前设备或浏览器中。各版本的改动记录见 [CHANGELOG.md](./CHANGELOG.md)。
+同一份 Ionic Vue 页面在浏览器、Android 和 iOS 中运行，Web 端还可以安装为 PWA。示例首页显示当前运行平台，并通过统一接口写入剪贴板。组件页演示输入框、复选框、折叠面板、日历等常用 Ionic 组件。设置页可以切换浅色、深色和跟随系统，主题选择会保存在当前设备或浏览器中。各版本的改动记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## Web 开发
 
@@ -9,7 +9,7 @@ npm ci --prefer-offline
 npm run dev
 ```
 
-Vite 会在终端显示预览地址。`npm run check` 执行类型检查，`npm run build` 生成 `dist/`，`npm run preview` 预览构建结果。部署到 Web 服务器时，请将 `/settings` 等前端路由回退到 `index.html`，并确保 `sw.js` 不被长期缓存。剪贴板示例在 `localhost` 或 HTTPS 下使用。
+Vite 会在终端显示预览地址。`npm run check` 执行类型检查，`npm run build` 生成 `dist/`，`npm run preview` 预览构建结果。部署到 Web 服务器时，请将 `/settings` 等前端路由回退到 `index.html`，并确保 `sw.js` 不被长期缓存。`vercel.json` 只把不带扩展名的路径回退到 `index.html`，缺失的 `.png`、`.js` 等文件返回 404，避免浏览器或 iOS 把页面 HTML 当成图片或脚本。剪贴板示例在 `localhost` 或 HTTPS 下使用。
 
 ## Android 和 iOS
 
@@ -71,13 +71,39 @@ const { visible, height } = useSoftKeyboard()
 
 生产构建会生成 `manifest.webmanifest`、Service Worker 和全套图标，部署后可以在浏览器中安装为应用，离线时也能打开已缓存的页面。图标、favicon 和 Apple 触摸图标都由 `public/yu.svg` 生成，生成方式在 `pwa-assets.config.ts`，清单和缓存规则在 `vite.config.ts`。`public/yu.svg` 是带圆角的方块，favicon 和普通图标保留圆角和少量透明边，供按原样显示图标的桌面系统使用。maskable 图标和 Apple 触摸图标由系统裁剪形状，生成时铺满画布，四角用品牌色 `#073B32` 填充。更换图标时替换 `public/yu.svg`，图案需要留在画布中央 80% 的圆形安全区内；品牌色变化时同步修改 `pwa-assets.config.ts` 中的填充色，Android 的 `android/app/src/main/res/drawable/yu_mark.xml` 也需要另外同步。
 
+iOS 安装时使用 `/apple-touch-icon.png`，这也是 iOS 默认查找的路径。`index.html` 中的 `apple-mobile-web-app-title` 决定主屏幕上的名称，不受随页面变化的标题影响。构建还会为各尺寸的 iPhone 和 iPad 生成横竖两种方向的启动图 `apple-splash-*.png`，深绿背景上的图形与 `index.html` 的启动画面同样是 216 CSS px，启动时画面不会跳动。启动图只在安装时由 iOS 下载，不进入 Service Worker 预缓存。
+
+iOS 会一直保留添加到主屏幕时拿到的图标和名称。如果主屏幕上显示的是标题首字（例如「首」）或旧图标，说明添加时站点还没有提供图标，删除主屏幕上的应用后在 Safari 中重新添加即可，必要时先在「设置 → Safari → 清除历史记录与网站数据」中清除缓存。
+
 `src/platform/pwa.ts` 只在生产环境的浏览器中注册 Service Worker，开发服务器和原生壳都会跳过，避免缓存旧资源。页面每小时检查一次新版本，发现更新时在底部导航上方提示「新版本已就绪」，用户点击刷新后切换到新版本。作为已安装应用运行时，首页会显示「当前运行在已安装的 Web 应用」。
 
 ## 构建体积
 
 `@ionic/vue` 会引用全部 Ionic 组件，而 `@ionic/core` 没有声明 `sideEffects`，默认情况下未使用的组件也会被打包。`vite.config.ts` 在 `build.rolldownOptions.treeshake.moduleSideEffects` 中把 `@ionic/core/components/ion-*.js` 标记为无副作用，只保留实际用到的组件，组件内部共享的 `p-*.js` 模块仍按默认规则处理。这样主包从约 1.2 MB（gzip 270 KB）降到约 340 KB（gzip 108 KB）。
 
+Ionic 组件的代码不随页面分包。`@ionic/vue` 是一个整体模块，启动时就会加载，任何页面用到的 Ionic 组件都会进入主包，即使所在页面是按需加载的。组件页的示例因此让主包增加到约 717 KB（gzip 181 KB）。下拉选择 `IonSelect` 会连带弹窗、动作面板、浮层和模态框，单独增加约 180 KB，示例中没有使用。
+
+| 主包包含的示例组件 | 主包 | gzip |
+| --- | --- | --- |
+| 不含组件页 | 339 KB | 108 KB |
+| 当前组件页 | 717 KB | 181 KB |
+| 当前组件页加 `IonSelect` | 880 KB | 208 KB |
+
+开始实际项目时，删除不需要的示例组件，或删除整个组件页（`src/views/ComponentsPage.vue`、路由和底部导航中的对应项），主包会随之变小。
+
 除首页外的页面在路由中按需加载，例如 `/settings` 使用 `() => import('../views/SettingsPage.vue')`。PWA 会预缓存这些分包，切换页面时不需要等待网络。新增页面时沿用同样的写法。升级 Ionic 后执行 `npm run build`，如果主包体积明显变化，检查组件入口文件是否仍然只在 `defineCustomElement()` 中注册元素。
+
+## 组件示例
+
+底部导航的「组件」进入 `src/views/ComponentsPage.vue`，演示常用 Ionic 组件在 Vue 中的写法：
+
+- 输入框：`IonInput` 的浮动标签、字数统计、清除按钮和邮箱格式校验，以及自动增高的 `IonTextarea`
+- 复选框与开关：`IonCheckbox` 和 `IonToggle` 通过 `v-model` 绑定，选择结果按当前语言用 `Intl.ListFormat` 汇总
+- 折叠面板：`IonAccordionGroup` 和 `IonAccordion`
+- 日历：`IonDatetime` 跟随界面语言显示，每周从周一开始，选择结果用 `Intl.DateTimeFormat` 显示
+- 更多控件：`IonRange` 滑块和 `IonSegment` 分段按钮
+
+组件统一使用 Material 风格，颜色来自 `src/theme/variables.css`，在浅色和深色主题下都可以直接使用。输入框获得焦点时，软键盘处理和防止 iOS 自动放大的规则同样生效。底部导航在首页和其他页面之间使用前进和返回，在组件页和设置页之间直接替换当前页，系统返回键始终回到首页。
 
 ## 多语言
 

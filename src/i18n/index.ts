@@ -9,7 +9,9 @@ export type LanguagePreference = 'system' | Locale;
 
 const preferenceKey = 'language-mode';
 const preference = ref<LanguagePreference>('system');
-const currentPage = ref<'home' | 'settings'>('home');
+export type PageName = 'home' | 'components' | 'settings';
+
+const currentPage = ref<PageName>('home');
 let initialization: Promise<void> | undefined;
 let pendingWrite = Promise.resolve();
 
@@ -52,7 +54,7 @@ function setLanguage(value: LanguagePreference): Promise<void> {
   return write;
 }
 
-export function useI18n(page?: 'home' | 'settings') {
+export function useI18n(page?: PageName) {
   // Ionic retains views in its navigation stack; mounting alone misses a back navigation.
   if (page) onIonViewWillEnter(() => { currentPage.value = page; });
   return { t, locale, preference: readonly(preference), setLanguage };

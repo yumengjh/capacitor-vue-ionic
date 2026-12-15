@@ -35,6 +35,20 @@
 - 把 `@ionic/core/components/ion-*.js` 标记为无副作用，未使用的 Ionic 组件不再打包。主包从约 1.2 MB（gzip 270 KB）降到约 340 KB（gzip 108 KB），PWA 预缓存从约 1.2 MB 降到约 390 KB。
 - 设置页改为按需加载。
 
+### iOS 安装
+
+- 修复 iOS 添加到主屏幕后显示标题首字的问题。Apple 图标改用 iOS 默认查找的 `/apple-touch-icon.png`，`index.html` 新增 `apple-mobile-web-app-title`、`apple-mobile-web-app-capable` 和 `mobile-web-app-capable`。
+- 新增 iPhone 和 iPad 的启动图，横竖屏共 40 张，图形大小与网页启动画面一致。启动图不进入 Service Worker 预缓存。
+- 修正图标生成的两个问题：自定义背景色时需要同时指定 `fit: 'contain'`，否则启动图会被放大裁切；生成器给无深色版本的启动图加了 `light-` 链接前缀，与实际文件名不一致，现在由统一的命名函数生成。
+- `vercel.json` 不再把带扩展名的缺失文件回退成 `index.html`，例如 `/apple-touch-icon-precomposed.png` 现在返回 404，而不是状态码为 200 的 HTML。
+- 已在旧版本添加到主屏幕的应用需要删除后重新添加，iOS 不会更新已保存的图标。
+
+### 组件示例
+
+- 新增组件页 `/components`，演示 `IonInput`、`IonTextarea`、`IonCheckbox`、`IonToggle`、`IonAccordion`、`IonDatetime`、`IonRange` 和 `IonSegment`，文案支持中英文。
+- 底部导航增加「组件」，在次级页面之间切换时替换当前页，返回键始终回到首页。
+- Ionic 组件无法随页面分包，组件页让主包增加到约 717 KB（gzip 181 KB）。`IonSelect` 单独增加约 180 KB，示例中没有使用。README 的「构建体积」一节记录了各组合的体积。
+
 ### 需要注意
 
 - 品牌图形从 `src/assets/yu.svg` 移到 `public/yu.svg`。图标生成器只读取 `public/` 中的图片。
